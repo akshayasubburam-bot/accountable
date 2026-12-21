@@ -18,4 +18,6 @@ Added `docs/spec.md` with the MVP requirements, user flows, data model, brand-le
 
 Added three standalone dashboard and pipeline concepts in `docs/mockups/`, each with a full-page Playwright screenshot. The concepts explore a sidebar with a pipeline donut, a wide momentum-led dashboard, and a compact six-column pipeline layout.
 
+Added `docs/plan.md` with phased implementation order, affected file areas, risks, and frontend/backend unit plus Playwright end-to-end proof. No application code has been started.
+
 The application has not yet been started. No CRM functionality has been implemented.
