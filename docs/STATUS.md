@@ -16,6 +16,8 @@ Course checklist audit: the repository files match the Week 1 Day 2 Codex setup.
 
 Implemented the Accountable MVP across the React/Vite frontend and FastAPI/SQLite backend. The app includes the dashboard, organization/contact/deal tables and detail pages, activity timelines, follow-ups, and the six-stage pipeline. Key decisions and implementation details are recorded in `docs/spec.md` and `docs/plan.md`.
 
+- Updated the dashboard toward the `03-focus` mockup: navigation, focus summary, stage bars, won-deal bars, follow-up and activity sections, and pipeline heading. Playwright screenshots are saved in `artifacts/mockup-03-focus.png`, `artifacts/dashboard-before.png`, and `artifacts/dashboard-after.png`.
+
 ### Local setup and commands
 
 Prerequisites: Node.js 24 or later, Python 3.12, `uv`, and Google Chrome for end-to-end tests. From the repository root, install dependencies once with `npm install` and `uv sync`.
@@ -28,6 +30,8 @@ Prerequisites: Node.js 24 or later, Python 3.12, `uv`, and Google Chrome for end
 The local database defaults to `data/accountable.db`. Set `ACCOUNTABLE_DB_PATH` to use a different path. Tests use temporary or dedicated databases and do not touch the default local database.
 
 ### Verification
+
+- `npm test` includes the Vitest, pytest, and Playwright suites in a failure-propagating sequence. In the current environment, Vitest passed (12 tests), but pytest could not start because `uv` is unavailable; therefore the complete command returned nonzero and Playwright was not reached. Install/provision the documented Python 3.12 `uv` environment before treating the full suite as verified.
 
 - Frontend: 12 Vitest tests passed.
 - Backend: 10 pytest tests passed.
