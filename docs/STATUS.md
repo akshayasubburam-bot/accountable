@@ -14,4 +14,6 @@ Course checklist audit: the repository files match the Week 1 Day 2 Codex setup.
 
 ## Product
 
+Added `docs/spec.md` with the MVP requirements, user flows, data model, brand-led visual direction, technical boundaries, and acceptance criteria. The spec lists unresolved decisions at the top, including stage probability defaults and linked-record deletion behavior.
+
 The application has not yet been started. No CRM functionality has been implemented.
