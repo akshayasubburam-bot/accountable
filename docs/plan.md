@@ -16,12 +16,16 @@
 
 ### Phase 1: Resolve design and data decisions
 
+**Complete.** The chosen defaults are New 20%, Qualified 40%, Proposal 60%, Negotiation 80%, Won 100%, and Lost 0%. Linked organizations, contacts, and deals are restricted from deletion until dependents are moved or removed; deleting an activity removes its follow-up, and deleting a deal removes its stage events. A won deal without an actual close date uses the local date when it enters Won. Google Chrome is the supported walkthrough browser, pipeline stage selection and up/down buttons provide keyboard alternatives, and the named fonts use local system fallbacks so the app works offline.
+
 1. Agree the default close probability for each of the six stages.
 2. Choose explicit deletion behavior for organization, contact, deal, and activity relationships, then make confirmation copy match it.
 3. Decide the rule for won deals with no actual close date, the supported browser for the manual walkthrough, and the accessible non-drag pipeline controls.
 4. Confirm font packaging versus system fallbacks for offline use. Keep decisions in the spec before implementation.
 
 ### Phase 2: Establish the project skeleton and local run path
+
+**Complete.** Root npm scripts coordinate Vite, FastAPI, Vitest, pytest, Playwright, build, and sample reset. The Vite proxy forwards `/api` to FastAPI. `uv run` must be available on `PATH` for the documented scripts.
 
 1. Create root npm workspace scripts and the React/Vite frontend shell.
 2. Create the Python/FastAPI backend environment and a health endpoint.
@@ -30,12 +34,16 @@
 
 ### Phase 3: Data model, persistence, and sample data
 
+**Complete.** SQLite uses SQLAlchemy Core tables and restrictive foreign keys, `Numeric(12, 2)` money, explicit dates/timestamps, per-stage positions, seeded records, and an environment-selected database path. Pytest fixtures use a temporary database; Playwright gets its own process-specific database and resets it before every scenario.
+
 1. Define SQLite tables and relationship constraints for organizations, contacts, deals, activities, and deal-stage events.
 2. Implement database initialization, exact money handling, timestamp/date handling, and stable pipeline ordering.
 3. Add coherent sample data covering each status/stage and upcoming, overdue, historical, and future dates.
 4. Implement `npm run seed` with clear reset behavior and an isolated database configuration for tests.
 
 ### Phase 4: Backend API and unit tests
+
+**Complete for the MVP routes.** CRUD, filters, timelines, stage changes, order, follow-up completion, and dashboard aggregates are implemented. The API tests cover validation, relations, reset, deletion, probability transitions, persistence, and calculated responses.
 
 1. Implement validated CRUD endpoints for organizations, contacts, deals, and activities.
 2. Add filtering/search/sort query support where useful, related-record endpoints, and timeline responses.
@@ -45,6 +53,8 @@
 
 ### Phase 5: Frontend shell and record management
 
+**Complete for the MVP views.** The responsive branded shell, tables, search and sort, status filtering, edit/create dialogs, detail views, related records, and timelines are implemented. Vitest covers record helpers, calculations, formatting, and API success/error responses.
+
 1. Build the branded navigation shell, responsive laptop/desktop layout, shared feedback states, and accessible controls.
 2. Implement organization, contact, and deal tables with search, stable sorting, contact status filter, and create/edit/delete flows.
 3. Implement organization, contact, and deal detail views with linked records and newest-first timelines.
@@ -52,12 +62,16 @@
 
 ### Phase 6: Activities, pipeline, and dashboard
 
+**Complete for the MVP.** Activities and follow-ups can be managed from timelines and dashboard; the six-stage board supports drag and keyboard controls, stage changes, ordering, and live totals. Dashboard charts use backend aggregates.
+
 1. Add activity forms and editing/deletion on contact/deal pages, plus follow-up completion controls.
 2. Build the six-stage pipeline with drag reorder, keyboard/accessibility alternative, add-in-stage behavior, late markers, and live totals.
 3. Build dashboard metrics, monthly charts, stage funnel/visual, recent activity, and upcoming/overdue follow-ups using backend data.
 4. Add Vitest coverage for stage movement, probability rules, chart data transforms, totals, and follow-up state transitions.
 
 ### Phase 7: End-to-end proof and refinement
+
+**Complete.** Nine Chrome Playwright scenarios cover dashboard, record management, activity logging, follow-ups, stage and order changes, and persistence. The manual walkthrough inspected the dashboard, organization/contact/deal tables, organization and contact detail pages, and pipeline at 1366×768. It found and fixed a missing favicon request and garbled UI symbols; the inspected pages then had no browser console errors.
 
 1. Add Playwright setup that launches the application and uses a separate seeded test database.
 2. Run the complete user workflow in a real browser at supported laptop widths; inspect all screens and resolve console errors.

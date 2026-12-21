@@ -14,10 +14,25 @@ Course checklist audit: the repository files match the Week 1 Day 2 Codex setup.
 
 ## Product
 
-Added `docs/spec.md` with the MVP requirements, user flows, data model, brand-led visual direction, technical boundaries, and acceptance criteria. The spec lists unresolved decisions at the top, including stage probability defaults and linked-record deletion behavior.
+Implemented the Accountable MVP across the React/Vite frontend and FastAPI/SQLite backend. The app includes the dashboard, organization/contact/deal tables and detail pages, activity timelines, follow-ups, and the six-stage pipeline. Key decisions and implementation details are recorded in `docs/spec.md` and `docs/plan.md`.
 
-Added three standalone dashboard and pipeline concepts in `docs/mockups/`, each with a full-page Playwright screenshot. The concepts explore a sidebar with a pipeline donut, a wide momentum-led dashboard, and a compact six-column pipeline layout.
+### Local setup and commands
 
-Added `docs/plan.md` with phased implementation order, affected file areas, risks, and frontend/backend unit plus Playwright end-to-end proof. No application code has been started.
+Prerequisites: Node.js 24 or later, Python 3.12, `uv`, and Google Chrome for end-to-end tests. From the repository root, install dependencies once with `npm install` and `uv sync`.
 
-The application has not yet been started. No CRM functionality has been implemented.
+- `npm run dev` starts the API at `http://127.0.0.1:8766` and the frontend at `http://127.0.0.1:5173`.
+- `npm test` runs Vitest, pytest, and the Playwright suite. Playwright starts the app with a separate test database.
+- `npm run build` builds the frontend.
+- `npm run seed` replaces the local database contents with the sample dataset. This removes existing local CRM records.
+
+The local database defaults to `data/accountable.db`. Set `ACCOUNTABLE_DB_PATH` to use a different path. Tests use temporary or dedicated databases and do not touch the default local database.
+
+### Verification
+
+- Frontend: 12 Vitest tests passed.
+- Backend: 10 pytest tests passed.
+- Playwright: all 9 scenarios passed, covering seeded dashboard, organization and contact CRUD, linked details, activity logging, follow-up completion, deal stage changes, pipeline order, and refresh persistence.
+- Manual browser walkthrough: dashboard, organization/contact/deal tables, organization/contact/deal details, activity modal, and pipeline were inspected at 1366 by 768 in Chrome. A favicon 404 and garbled UI symbols were fixed; the inspected pages then had no console errors.
+- `npm run build` passed. Vite reports a bundle size advisory for the Recharts-heavy frontend chunk.
+
+Backend pytest emits deprecation warnings from the current FastAPI startup hook and `datetime.utcnow()` calls; behavior is passing, but those warnings should be cleaned up in a follow-up maintenance pass.

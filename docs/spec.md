@@ -2,11 +2,12 @@
 
 ## Concerns to resolve
 
-- The first user is described as a salesperson, but no business type, sales process, or specific daily workflow is named. The design below assumes a solo salesperson at a small business.
-- The usual close probability for each deal stage is not specified. Define the values in one place so they can be agreed and adjusted before implementation.
-- Deletion behavior for linked records needs a product decision. The implementation must explain the consequences before confirmation and must not leave broken references or silently lose activity history.
-- The success criteria require a real browser walkthrough, but the supported browser and whether keyboard alternatives are required for pipeline drag-and-drop are not specified.
-- “Works without internet” conflicts with fetching fonts from Google Fonts at runtime. Bundle the fonts locally or use close system fallbacks so the app remains usable offline.
+- The first user is described as a salesperson, but no business type, sales process, or specific daily workflow is named. The implementation assumes a solo salesperson at a small business.
+- The sales process does not provide evidence for stage probabilities. Initial defaults are New 20%, Qualified 40%, Proposal 60%, Negotiation 80%, Won 100%, Lost 0%; keep them in one backend constant so they are easy to revise.
+- To protect linked history, deletion is restricted when a record has dependent contacts, deals, or activities. The UI explains what must be moved or deleted first. Deleting an activity removes its follow-up; deleting a deal removes its stage history. Deleting an unlinked record asks for confirmation.
+- Use installed Google Chrome for the end-to-end walkthrough. Provide keyboard controls to change a deal's stage and move it up/down within its stage.
+- Use the named brand fonts when installed, with local system fallbacks. Do not fetch fonts from the network at runtime, so ordinary use remains offline.
+- Won deals without an actual close date receive today's local date when moved to Won. Dashboard month totals use that date.
 
 ## Product summary
 
