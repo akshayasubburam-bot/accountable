@@ -1,1 +1,17 @@
-The project has not yet started.
+# Status
+
+## Coding agent setup
+
+- Added the project Codex permission profile and Playwright MCP server in `.codex/config.toml`.
+- Added project command rules for `uv` and `npm` in `.codex/rules/default.rules`.
+- Moved the Accountable brand guidance into `.agents/skills/brand/SKILL.md` and removed the old `docs/BRAND.md`.
+- Installed the `frontend-design` skill in `.agents/skills/frontend-design/` and recorded it in `skills-lock.json`.
+- Updated `AGENTS.md` to point to the brand skill.
+
+Restart Codex to load the project config and skills, then use `/mcp` and `/skills` to confirm they are available.
+
+Course checklist audit: the repository files match the Week 1 Day 2 Codex setup. The `brand` and `frontend-design` skills are present, `.codex/config.toml` contains the permission profile and Playwright MCP server, command rules allow `uv` and `npm`, and `docs/BRAND.md` is removed. Runtime `/mcp` and `/skills` output still needs checking in a restarted Codex session.
+
+## Product
+
+The application has not yet been started. No CRM functionality has been implemented.
