@@ -16,4 +16,6 @@ Course checklist audit: the repository files match the Week 1 Day 2 Codex setup.
 
 Added `docs/spec.md` with the MVP requirements, user flows, data model, brand-led visual direction, technical boundaries, and acceptance criteria. The spec lists unresolved decisions at the top, including stage probability defaults and linked-record deletion behavior.
 
+Added three standalone dashboard and pipeline concepts in `docs/mockups/`, each with a full-page Playwright screenshot. The concepts explore a sidebar with a pipeline donut, a wide momentum-led dashboard, and a compact six-column pipeline layout.
+
 The application has not yet been started. No CRM functionality has been implemented.
