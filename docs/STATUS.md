@@ -31,6 +31,7 @@ The local database defaults to `data/accountable.db`. Set `ACCOUNTABLE_DB_PATH` 
 
 ### Verification
 
+- Playwright dashboard assertions now match the current `Sales overview` heading, `Follow-ups to make` panel, and pipeline preview. All 9 end-to-end scenarios passed using the project-local `uv` executable and Python cache directories.
 - `npm test` includes the Vitest, pytest, and Playwright suites in a failure-propagating sequence. In the current environment, Vitest passed (12 tests), but pytest could not start because `uv` is unavailable; therefore the complete command returned nonzero and Playwright was not reached. Install/provision the documented Python 3.12 `uv` environment before treating the full suite as verified.
 
 - Frontend: 12 Vitest tests passed.
@@ -40,3 +41,8 @@ The local database defaults to `data/accountable.db`. Set `ACCOUNTABLE_DB_PATH` 
 - `npm run build` passed. Vite reports a bundle size advisory for the Recharts-heavy frontend chunk.
 
 Backend pytest emits deprecation warnings from the current FastAPI startup hook and `datetime.utcnow()` calls; behavior is passing, but those warnings should be cleaned up in a follow-up maintenance pass.
+
+## Ideas for later
+
+- Show Won and Lost deal details in the dashboard pipeline.
+- Make the purpose and actions in the “Follow-ups to make” column clearer.

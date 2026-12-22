@@ -8,11 +8,11 @@ test('dashboard shows current pipeline, sales and follow-ups', async ({ page }) 
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Good morning, Jordan' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sales overview' })).toBeVisible();
   await expect(page.getByText('Open pipeline', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Revenue won' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Follow-ups' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Open full pipeline' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Follow-ups to make' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pipeline', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
