@@ -11,10 +11,10 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Testing
+## Checks
 
-Run `npm test` from the project root before calling any work finished, and fix failures until it passes.
+Run `npm run check` from the project root before calling any work finished, and fix failures until it passes. `npm run check:quick` runs the same checks without end-to-end or speed tests. Use `npm run format` to fix frontend and backend formatting.
 
-It runs the type check, the backend unit tests (pytest), the frontend unit tests (Vitest) and the end-to-end tests (Playwright), ends with a summary, and exits with an error if any of them failed. It takes about two minutes on 10 cores, and uses its own temporary databases. It picks the number of end-to-end workers from the machine's cores and memory. `ACCOUNTABLE_TEST_WORKERS=2 npm test` sets it by hand.
+The full check runs Prettier, ESLint, Ruff formatting and lint, TypeScript, ty, Gitleaks, and `npm test`. Unit test coverage must be at least 70%. It uses the test runner's temporary databases and chooses the number of end-to-end workers from the machine's cores and memory. `ACCOUNTABLE_TEST_WORKERS=2 npm run check` sets the end-to-end worker count by hand.
 
 Pytest and Playwright refuse to start on their own, because `npm test` is what sets up those databases.

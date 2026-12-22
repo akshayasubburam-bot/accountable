@@ -6,7 +6,11 @@ export class ApiError extends Error {
   readonly kind: ApiErrorKind;
   readonly fields: Record<string, string>;
 
-  constructor(kind: ApiErrorKind, message: string, fields: Record<string, string> = {}) {
+  constructor(
+    kind: ApiErrorKind,
+    message: string,
+    fields: Record<string, string> = {},
+  ) {
     super(message);
     this.name = "ApiError";
     this.kind = kind;
@@ -14,7 +18,8 @@ export class ApiError extends Error {
   }
 }
 
-export const CONNECTION_MESSAGE = "Can't reach Accountable. Check that it's still running.";
+export const CONNECTION_MESSAGE =
+  "Can't reach Accountable. Check that it's still running.";
 
 let connectionLost = false;
 const listeners = new Set<() => void>();
@@ -55,7 +60,7 @@ type Options = {
   signal?: AbortSignal;
 };
 
-async function readJson(reply: Response): Promise<any> {
+async function readJson(reply: Response): Promise<unknown> {
   try {
     return await reply.json();
   } catch {
@@ -63,13 +68,53 @@ async function readJson(reply: Response): Promise<any> {
   }
 }
 
-export async function api<T>(path: string, { method = "GET", body, signal }: Options = {}): Promise<T> {
+function recordValue(value: unknown): Record<string, unknown> | null {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function detailOf(data: unknown, fallback: string): string {
+  const detail = recordValue(data)?.detail;
+  return typeof detail === "string" ? detail : fallback;
+}
+
+function fieldsOf(data: unknown): Record<string, string> {
+  const fields = recordValue(recordValue(data)?.fields);
+  if (!fields) return {};
+  return Object.fromEntries(
+    Object.entries(fields).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
+}
+
+function errorForResponse(status: number, data: unknown): ApiError {
+  if (status === 404)
+    return new ApiError(
+      "missing",
+      detailOf(data, "That record no longer exists."),
+    );
+  if (status === 422)
+    return new ApiError(
+      "fields",
+      detailOf(data, "Check the form."),
+      fieldsOf(data),
+    );
+  return new ApiError("server", detailOf(data, "Something went wrong."));
+}
+
+export async function api<T>(
+  path: string,
+  { method = "GET", body, signal }: Options = {},
+): Promise<T> {
   let reply: Response;
   try {
     reply = await fetch(`/api${path}`, {
       method,
       signal,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers:
+        body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (error) {
@@ -80,21 +125,14 @@ export async function api<T>(path: string, { method = "GET", body, signal }: Opt
 
   // The backend answers every error in JSON. A non-JSON 5xx comes from the dev
   // server, which is still up but can't reach the backend behind it.
-  const isJson = reply.headers.get("content-type")?.includes("application/json") ?? false;
+  const isJson =
+    reply.headers.get("content-type")?.includes("application/json") ?? false;
   if (reply.status >= 500 && !isJson) {
     setConnectionLost(true);
     throw new ApiError("connection", CONNECTION_MESSAGE);
   }
   setConnectionLost(false);
 
-  if (reply.ok) {
-    return (reply.status === 204 ? undefined : await reply.json()) as T;
-  }
-
-  const data = await readJson(reply);
-  if (reply.status === 404) throw new ApiError("missing", data?.detail ?? "That record no longer exists.");
-  if (reply.status === 422) {
-    throw new ApiError("fields", data?.detail ?? "Check the form.", data?.fields ?? {});
-  }
-  throw new ApiError("server", data?.detail ?? "Something went wrong.");
+  if (!reply.ok) throw errorForResponse(reply.status, await readJson(reply));
+  return (reply.status === 204 ? undefined : await reply.json()) as T;
 }

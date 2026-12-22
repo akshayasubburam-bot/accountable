@@ -2,11 +2,21 @@
 
 import re
 from datetime import UTC, date, datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Sequence
+from collections.abc import Mapping
 from urllib.parse import urlsplit
 
 from fastapi import Path
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PlainSerializer, StrictBool, StrictInt, field_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    StrictBool,
+    StrictInt,
+    field_validator,
+)
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
@@ -41,7 +51,7 @@ class FieldError(Exception):
         self.fields = fields
 
 
-def field_messages(errors: list[dict[str, Any]]) -> dict[str, str]:
+def field_messages(errors: Sequence[Mapping[str, Any]]) -> dict[str, str]:
     fields: dict[str, str] = {}
     for error in errors:
         location = error["loc"]
@@ -95,10 +105,17 @@ def _website(value: str | None) -> str | None:
         value = f"https://{value}"
     try:
         parts = urlsplit(value)
-        port_is_fine = parts.port is None or parts.port >= 0  # Reading it is what checks it.
+        port_is_fine = (
+            parts.port is None or parts.port >= 0
+        )  # Reading it is what checks it.
     except ValueError as error:
         raise ValueError(WEBSITE_MESSAGE) from error
-    if parts.scheme.lower() not in ("http", "https") or not parts.hostname or not port_is_fine or re.search(r"\s", value):
+    if (
+        parts.scheme.lower() not in ("http", "https")
+        or not parts.hostname
+        or not port_is_fine
+        or re.search(r"\s", value)
+    ):
         raise ValueError(WEBSITE_MESSAGE)
     return value
 
@@ -109,7 +126,9 @@ def _to_utc(value: datetime) -> datetime:
         return value
     try:
         return value.astimezone(UTC).replace(tzinfo=None)
-    except OverflowError as error:  # The very first or last day there is, moved past the calendar's end.
+    except (
+        OverflowError
+    ) as error:  # The very first or last day there is, moved past the calendar's end.
         raise ValueError(FIELD_MESSAGES["occurred_at"]) from error
 
 
@@ -151,16 +170,16 @@ class Request(BaseModel):
 
 class OrganizationCreate(Request):
     name: Name
-    website: Website = None
-    industry: OptionalText = None
-    notes: OptionalText = None
+    website: Website | None = None
+    industry: OptionalText | None = None
+    notes: OptionalText | None = None
 
 
 class OrganizationUpdate(Request):
-    name: Name = None
-    website: Website = None
-    industry: OptionalText = None
-    notes: OptionalText = None
+    name: Name | None = None
+    website: Website | None = None
+    industry: OptionalText | None = None
+    notes: OptionalText | None = None
 
 
 class Organization(BaseModel):
@@ -209,19 +228,19 @@ class OrganizationImpact(BaseModel):
 class ContactCreate(Request):
     name: Name
     organization_id: Id
-    email: Email = None
-    phone: OptionalText = None
-    job_title: OptionalText = None
+    email: Email | None = None
+    phone: OptionalText | None = None
+    job_title: OptionalText | None = None
     status: Status = "lead"
 
 
 class ContactUpdate(Request):
-    name: Name = None
+    name: Name | None = None
     organization_id: Id | None = None
-    email: Email = None
-    phone: OptionalText = None
-    job_title: OptionalText = None
-    status: Status = None
+    email: Email | None = None
+    phone: OptionalText | None = None
+    job_title: OptionalText | None = None
+    status: Status | None = None
 
 
 class Contact(BaseModel):
@@ -262,13 +281,13 @@ class DealCreate(Request):
 
 
 class DealUpdate(Request):
-    name: Name = None
+    name: Name | None = None
     organization_id: Id | None = None
     main_contact_id: Id | None = None
-    stage: Stage = None
-    value: Dollars = None
-    probability: Probability = None
-    close_date: date = None
+    stage: Stage | None = None
+    value: Dollars | None = None
+    probability: Probability | None = None
+    close_date: date | None = None
 
 
 class DealMove(Request):
@@ -322,11 +341,11 @@ class ActivityCreate(Request):
 
 
 class ActivityUpdate(Request):
-    type: ActivityType = None
-    description: Description = None
-    occurred_at: IncomingTime = None
+    type: ActivityType | None = None
+    description: Description | None = None
+    occurred_at: IncomingTime | None = None
     follow_up_date: date | None = None
-    follow_up_done: StrictBool = None
+    follow_up_done: StrictBool | None = None
 
 
 class Activity(BaseModel):

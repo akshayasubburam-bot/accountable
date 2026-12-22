@@ -7,6 +7,7 @@
 
 # Node (frontend)
 node_modules/
+.npm-cache/
 dist/
 dist-ssr/
 build/
@@ -26,6 +27,9 @@ blob-report/
 .playwright-mcp/
 
 # Python (backend, uv)
+.tooling/
+.uv-cache/
+.uv-python/
 .venv/
 __pycache__/
 *.py[cod]

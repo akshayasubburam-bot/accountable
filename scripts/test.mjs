@@ -18,6 +18,7 @@ import { readPlaywright, readPytest, readVitest, summarize } from "./test-report
 setup();
 
 const startedAt = performance.now();
+const quickOnly = process.argv.includes("--quick");
 
 let workers;
 try {
@@ -38,6 +39,7 @@ const text = (file) => readFileSync(report(file), "utf8");
 const env = {
   ...process.env,
   ACCOUNTABLE_DB: report("test.db"),
+  COVERAGE_FILE: report("backend.coverage"),
   // Kept between runs to save filling it each time, and apart from the cache npm run dev uses.
   ACCOUNTABLE_VITE_CACHE: path.join(ROOT, "node_modules", ".vite-test"),
 };
@@ -58,7 +60,16 @@ const quickChecks = [
   {
     name: "Backend",
     command: "uv",
-    args: ["run", "--no-sync", "pytest", "-q", `--junit-xml=${report("backend.xml")}`],
+    args: [
+      "run",
+      "--no-sync",
+      "pytest",
+      "-q",
+      "--cov=accountable",
+      "--cov-report=term-missing",
+      "--cov-fail-under=70",
+      `--junit-xml=${report("backend.xml")}`,
+    ],
     read: () => readPytest(text("backend.xml")),
   },
   {
@@ -72,6 +83,7 @@ const quickChecks = [
       "--reporter=default",
       "--reporter=json",
       `--outputFile.json=${report("frontend.json")}`,
+      "--coverage",
     ],
     read: () => readVitest(text("frontend.json"), ROOT),
   },
@@ -119,11 +131,15 @@ function run(layer) {
 
 const finished = await Promise.all(quickChecks.map(run));
 
-console.log(`\nEnd-to-end tests, on ${workers} ${workers === 1 ? "worker" : "workers"}\n`);
-finished.push(await run(browserLayer("End-to-end", "main", workers)));
+if (!quickOnly) {
+  console.log(`\nEnd-to-end tests, on ${workers} ${workers === 1 ? "worker" : "workers"}\n`);
+  finished.push(await run(browserLayer("End-to-end", "main", workers)));
 
-console.log("\nSpeed tests, on their own\n");
-finished.push(await run(browserLayer("Speed", "speed", 1)));
+  console.log("\nSpeed tests, on their own\n");
+  finished.push(await run(browserLayer("Speed", "speed", 1)));
+} else {
+  console.log("\nSkipping end-to-end and speed tests for the quick run.\n");
+}
 
 rmSync(folder, { recursive: true, force: true });
 

@@ -1,12 +1,20 @@
 from datetime import date, datetime
+from collections.abc import Mapping
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import delete, func, select, update
+from sqlalchemy.engine import RowMapping
 
 from accountable import db
 from accountable.crm import rules, schemas, timeline
-from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
+from accountable.crm.tables import (
+    activities,
+    contacts,
+    deals,
+    organizations,
+    stage_changes,
+)
 
 router = APIRouter(prefix="/deals")
 
@@ -14,23 +22,38 @@ _with_names = select(
     deals,
     organizations.c.name.label("organization_name"),
     contacts.c.name.label("main_contact_name"),
-).select_from(deals.outerjoin(organizations).outerjoin(contacts, deals.c.main_contact_id == contacts.c.id))
+).select_from(
+    deals.outerjoin(organizations).outerjoin(
+        contacts, deals.c.main_contact_id == contacts.c.id
+    )
+)
 
 FUTURE_CLOSE = "A won or lost deal can't have a close date in the future"
 
 
-def _reply(row: Any) -> dict[str, Any]:
-    return {**row._mapping, "expected_revenue": rules.expected_revenue(row.value, row.probability)}
+def _reply(row: Mapping[str, Any]) -> schemas.Deal:
+    return schemas.Deal.model_validate(
+        {
+            **row,
+            "expected_revenue": rules.expected_revenue(
+                row["value"], row["probability"]
+            ),
+        }
+    )
 
 
-def _get(conn, deal_id: int):
-    row = conn.execute(_with_names.where(deals.c.id == deal_id)).one_or_none()
+def _get(conn, deal_id: int) -> RowMapping:
+    row = (
+        conn.execute(_with_names.where(deals.c.id == deal_id)).mappings().one_or_none()
+    )
     if row is None:
         raise HTTPException(404, "Deal not found")
     return row
 
 
-def _check_links(conn, fields: dict[str, Any], current: Any = None) -> None:
+def _check_links(
+    conn, fields: dict[str, Any], current: Mapping[str, Any] | None = None
+) -> None:
     """A set link can be changed but not cleared, and a blank one can stay blank."""
     checks = (
         ("organization_id", organizations),
@@ -40,8 +63,11 @@ def _check_links(conn, fields: dict[str, Any], current: Any = None) -> None:
         if field not in fields:
             continue
         chosen = fields[field]
-        found = chosen is None or conn.scalar(select(table.c.id).where(table.c.id == chosen)) is not None
-        cleared = chosen is None and (current is None or getattr(current, field) is not None)
+        found = (
+            chosen is None
+            or conn.scalar(select(table.c.id).where(table.c.id == chosen)) is not None
+        )
+        cleared = chosen is None and (current is None or current[field] is not None)
         if cleared or not found:
             raise schemas.FieldError({field: schemas.FIELD_MESSAGES[field]})
 
@@ -54,7 +80,9 @@ def _check_close_date(stage: str, close_date: date | None, today: date) -> None:
 @router.get("")
 def list_deals() -> list[schemas.Deal]:
     with db.reading() as conn:
-        rows = conn.execute(_with_names.order_by(deals.c.stage, deals.c.position, deals.c.id)).all()
+        rows = conn.execute(
+            _with_names.order_by(deals.c.stage, deals.c.position, deals.c.id)
+        ).all()
     return [_reply(row) for row in rows]
 
 
@@ -91,15 +119,19 @@ def edit_deal(
         current = _get(conn, deal_id)
         _check_links(conn, fields, current)
 
-        stage = fields.pop("stage", current.stage)
-        moving = stage != current.stage
+        stage = fields.pop("stage", current["stage"])
+        moving = stage != current["stage"]
         final_close = fields.get("close_date")
         if final_close is None and not (moving and stage in rules.CLOSED_STAGES):
-            final_close = current.close_date
+            final_close = current["close_date"]
         _check_close_date(stage, final_close, today)
 
         # Links go first, so a deal won in this same edit reaches its new contact.
-        given = {key: fields.pop(key) for key in ("probability", "close_date") if moving and key in fields}
+        given = {
+            key: fields.pop(key)
+            for key in ("probability", "close_date")
+            if moving and key in fields
+        }
         if fields:
             conn.execute(update(deals).where(deals.c.id == deal_id).values(**fields))
         if moving:
@@ -116,14 +148,21 @@ def move_deal(
 ) -> schemas.MoveResult:
     with db.writing() as conn:
         _get(conn, deal_id)
-        result = rules.change_stage(conn, deal_id, body.stage, today=today, now=now, to_top=False)
+        result = rules.change_stage(
+            conn, deal_id, body.stage, today=today, now=now, to_top=False
+        )
         # A card dropped on itself stays put, unless it's changed column and isn't there yet.
         if result.changed or body.before_deal_id != deal_id:
             rules.place_deal(conn, deal_id, body.stage, body.before_deal_id)
-        return {
-            "deal": _reply(_get(conn, deal_id)),
-            "changes": {"close_date": result.close_date, "new_customer": result.new_customer},
-        }
+        return schemas.MoveResult.model_validate(
+            {
+                "deal": _reply(_get(conn, deal_id)),
+                "changes": {
+                    "close_date": result.close_date,
+                    "new_customer": result.new_customer,
+                },
+            },
+        )
 
 
 @router.delete("/{deal_id}", status_code=204)
@@ -139,14 +178,21 @@ def deal_impact(deal_id: schemas.PathId) -> schemas.DealImpact:
         row = _get(conn, deal_id)
         return {
             "activities": conn.scalar(
-                select(func.count()).select_from(activities).where(activities.c.deal_id == deal_id)
-            ),
+                select(func.count())
+                .select_from(activities)
+                .where(activities.c.deal_id == deal_id)
+            )
+            or 0,
             "stage_changes": conn.scalar(
-                select(func.count()).select_from(stage_changes).where(stage_changes.c.deal_id == deal_id)
-            ),
-            "won": row.stage == "won",
-            "value": row.value,
+                select(func.count())
+                .select_from(stage_changes)
+                .where(stage_changes.c.deal_id == deal_id)
+            )
+            or 0,
+            "won": row["stage"] == "won",
+            "value": row["value"],
         }
+        return schemas.DealImpact.model_validate(impact)
 
 
 @router.get("/{deal_id}/timeline")
@@ -157,4 +203,6 @@ def deal_timeline(
 ) -> schemas.Timeline:
     with db.reading() as conn:
         _get(conn, deal_id)
-        return timeline.for_deal(conn, deal_id, limit, offset)
+        return schemas.Timeline.model_validate(
+            timeline.for_deal(conn, deal_id, limit, offset)
+        )

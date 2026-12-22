@@ -156,3 +156,7 @@ The end-to-end tests run side by side, using a number of workers chosen from you
 ## Review policy
 
 - Linked `docs/STANDARDS.md` from `AGENTS.md` and added a standards check to `docs/REVIEW.md`.
+
+## Checks
+
+- Added `npm run check`, `npm run check:quick`, and `npm run format` with ESLint, Ruff, TypeScript, ty, Gitleaks, and test coverage thresholds. Initial verification is still failing on lint, type, coverage, and backend test findings; Gitleaks is unavailable in this environment.
