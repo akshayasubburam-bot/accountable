@@ -47,38 +47,73 @@ async function waitUntilReady(isRunning) {
   return false;
 }
 
-setup();
+if (process.env.ACCOUNTABLE_SKIP_SETUP !== "1") setup();
 await stopIfTaken(webPort);
 await stopIfTaken(apiPort);
 
-const node = JSON.stringify(process.execPath);
-const concurrently = path.join(ROOT, "node_modules", "concurrently", "dist", "bin", "index.js");
-const vite = JSON.stringify(path.join(ROOT, "node_modules", "vite", "bin", "vite.js"));
-const frontend = JSON.stringify(path.join(ROOT, "frontend"));
-const viteConfig = JSON.stringify(path.join(ROOT, "frontend", "vite.config.ts"));
-
-const servers = start(
-  process.execPath,
-  [
-    concurrently,
-    "--raw",
-    "--kill-others",
-    `uv run --no-sync uvicorn accountable.main:app --host 127.0.0.1 --port ${apiPort} --log-level warning`,
-    `${node} ${vite} ${frontend} --config ${viteConfig} --logLevel warn`,
-  ],
-  { env: { ...process.env, ACCOUNTABLE_WEB_PORT: String(webPort), ACCOUNTABLE_API_PORT: String(apiPort) } },
+const env = {
+  ...process.env,
+  ACCOUNTABLE_WEB_PORT: String(webPort),
+  ACCOUNTABLE_API_PORT: String(apiPort),
+};
+const vite = path.join(ROOT, "node_modules", "vite", "bin", "vite.js");
+const frontend = path.join(ROOT, "frontend");
+const viteConfig = path.join(frontend, "vite.config.ts");
+const python = path.join(
+  ROOT,
+  ".venv",
+  process.platform === "win32" ? "Scripts" : "bin",
+  process.platform === "win32" ? "python.exe" : "python",
 );
+const servers = [
+  start(
+    python,
+    ["-m", "uvicorn", "accountable.main:app", "--host", "127.0.0.1", "--port", String(apiPort), "--log-level", "warning"],
+    { env },
+  ),
+  start(process.execPath, [vite, frontend, "--config", viteConfig, "--logLevel", "warn"], { env }),
+];
 
 let running = true;
-servers.on("exit", (code) => {
-  running = false;
-  process.exit(code ?? 0);
-});
+let stopping = false;
+let remaining = servers.length;
+let exitCode = 0;
+
+function stop(code = 0) {
+  if (!stopping) {
+    stopping = true;
+    exitCode = code;
+    for (const server of servers) {
+      if (server.exitCode === null) server.kill();
+    }
+  }
+  if (remaining === 0) process.exit(exitCode);
+}
+
+for (const server of servers) {
+  server.on("exit", (code) => {
+    remaining -= 1;
+    if (!stopping) stop(code ?? 1);
+    if (remaining === 0) {
+      running = false;
+      process.exit(exitCode);
+    }
+  });
+}
+
+// Test helpers use this pipe command because Windows cannot deliver a graceful
+// signal to a child process without also involving its console process tree.
+if (!process.stdin.isTTY) {
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (chunk) => {
+    if (chunk.includes("stop")) stop();
+  });
+}
 
 // Ctrl+C reaches every process in the window on Mac and Linux, but a signal sent
 // to this process alone would not, so pass it on and wait for the servers to go.
 for (const signal of ["SIGINT", "SIGTERM"]) {
-  process.on(signal, () => servers.kill(signal));
+  process.on(signal, () => stop());
 }
 
 if (await waitUntilReady(() => running)) {
@@ -86,5 +121,5 @@ if (await waitUntilReady(() => running)) {
   console.log("Keep this window open while you use it. Press Ctrl+C to stop.\n");
 } else if (running) {
   console.error("Accountable didn't start in time.");
-  servers.kill("SIGTERM");
+  stop(1);
 }

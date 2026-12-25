@@ -225,6 +225,7 @@ export function copyEnv(database: string, extra: Record<string, string> = {}) {
     ACCOUNTABLE_WEB_PORT: String(COPY_WEB_PORT),
     ACCOUNTABLE_API_PORT: String(COPY_API_PORT),
     ACCOUNTABLE_VITE_CACHE: `${database}.vite`,
+    ACCOUNTABLE_SKIP_SETUP: "1",
     ...extra,
   };
 }
@@ -243,7 +244,7 @@ export function runDevScript(env: NodeJS.ProcessEnv) {
   const child = spawn(process.execPath, ["scripts/dev.mjs"], {
     cwd: ROOT,
     env,
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: ["pipe", "pipe", "pipe"],
   });
   return { child, ...trackedProcess(child) };
 }
@@ -262,7 +263,8 @@ export async function startCopy(
   return {
     output,
     stop: async (signal = "SIGINT") => {
-      child.kill(signal);
+      if (process.platform === "win32") child.stdin?.write("stop\n");
+      else child.kill(signal);
       let exitTimer: ReturnType<typeof setTimeout> | undefined;
       try {
         const code = await Promise.race([

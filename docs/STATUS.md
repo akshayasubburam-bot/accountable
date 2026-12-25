@@ -1,4 +1,4 @@
-The MVP is built and its automated tests pass. `docs/intent.md` says what it is, `docs/spec.md` has the requirements and design, `docs/TECH_STACK.md` has the stack, and `docs/plan.md` is the build plan that was followed. Stage 6 is complete.
+﻿The MVP is built and its automated tests pass. `docs/intent.md` says what it is, `docs/spec.md` has the requirements and design, `docs/TECH_STACK.md` has the stack, and `docs/plan.md` is the build plan that was followed. Stage 6 is complete.
 
 ## Build progress
 
@@ -159,7 +159,7 @@ The end-to-end tests run side by side, using a number of workers chosen from you
 
 ## Checks
 
-- Added `npm run check`, `npm run check:quick`, and `npm run format` with ESLint, Ruff, TypeScript, ty, Gitleaks, and test coverage thresholds. Initial verification is still failing on lint, type, coverage, and backend test findings; Gitleaks is unavailable in this environment.
+- Added `npm run check`, `npm run check:quick`, and `npm run format` with ESLint, Ruff, TypeScript, ty, Gitleaks, and test coverage thresholds. Current Windows verification passes formatting, lint, type checks and unit tests; Gitleaks cannot start because Windows denies access to the binary, and end-to-end copy-server shutdown is under repair.
 
 ## Coding agent setup
 
@@ -172,11 +172,11 @@ The end-to-end tests run side by side, using a number of workers chosen from you
 - Added a saved light/dark mode toggle to the shared top bar. Mode colors come from the existing CSS tokens, including panels, chart surfaces, stage text, dialog overlays and native controls.
 - Added Vitest coverage for the default mode, toggling and restoring the saved mode. Added a Playwright proof for switching, persistence after reload and dark dialog colors.
 - Saved dashboard and pipeline screenshots in both modes under `docs/changes/dark-mode/`.
-- The focused Vitest and Playwright tests pass. `npm run check` still fails on existing repository-wide formatting, lint, typing, backend test collection, coverage and Playwright drag findings; Gitleaks also cannot start in this environment.
+- The focused Vitest and Playwright mode tests pass. The full check's remaining issues are Gitleaks process access and Windows end-to-end app-copy server cleanup.
 
 ## Intent review and verification (2026-12-25)
 
 - Added coverage for the Pipeline board, including stage totals, late deals, adding a deal to a stage, empty state and retry behavior. Added regression fixes for the organization search and Python context manager type annotations.
 - `npm run check:quick` passes: 1,170 unit tests pass and frontend branch coverage is 70.97% (above the 70% threshold). Gitleaks could not execute because Windows denied access to its installed binary (`spawnSync gitleaks EPERM`).
-- Full `npm run check` is not yet passing. End-to-end app-copy tests fail when stopping/restarting copied servers and report fixed-port conflicts; the runner then stalls before printing its final summary. The test helper's process shutdown behavior needs a Windows-safe fix.
-- Captured the intent review screenshots at 1440�900 under `docs/changes/intent-review/` for the dashboard, organizations, contacts, deals, pipeline and three record details.
+- Full `npm run check` is still failing on Windows. The focused Playwright app-copy tests time out during startup; the earlier full run also saw occupied copy ports. Gitleaks cannot execute (`spawnSync gitleaks EPERM`). The launcher and test helper have been changed, but lifecycle verification is still failing.
+- Captured the intent review screenshots at 1440×900 under `docs/changes/intent-review/` for the dashboard, organizations, contacts, deals, pipeline and three record details.
