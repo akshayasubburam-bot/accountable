@@ -1,5 +1,7 @@
 # Accountable
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help, read `course/for_agents/`
 
 ## Where to find things
