@@ -73,7 +73,9 @@ The "Not in the MVP" list in `docs/intent.md` applies throughout.
 
 - **N1.** A top bar on every screen links to the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. The app opens on the Dashboard.
 - **N2.** Every section and record has its own address, so refresh, back and forward all work.
-- **N3.** The app is designed for light mode at 1280px wide and up. There's no phone layout.
+- **N3.** The app supports light and dark modes at 1280px wide and up. There's no phone layout. Light mode is the default and keeps the current appearance, apart from the mode toggle.
+- **N3a.** A mode toggle is available in the top bar on every screen. It switches the whole app immediately and exposes its current mode to assistive technology. The selected mode is saved in browser local storage and restored after reloads and browser restarts. The app does not follow the device's color scheme.
+- **N3b.** Dialogs, messages, forms, tables, charts, chart tooltips and the pipeline use the active mode's surface and text tokens. Changing mode does not change data, route, or form contents.
 - **N4.** Opening a record that no longer exists shows "This deal no longer exists" (or the matching word) with a link back to its section. So does an address that couldn't be a record, such as `/deals/abc`. An unknown address shows "This page no longer exists" with a link to the Dashboard, and keeps the top bar.
 - **N5.** If the backend can't be reached, the app says so and says to check that Accountable is still running. It never shows a blank screen.
 - **N6.** If a screen's data can't be read for any other reason, the screen says so and offers Try again. What's already showing stays, and a failed read never shows figures or an empty list as if they were real.
@@ -237,6 +239,8 @@ The "Not in the MVP" list in `docs/intent.md` applies throughout.
 - **Q2.** No errors in the browser's console, on any screen, at any time.
 - **Q3.** All controls can be reached by keyboard, with a visible focus ring. Animations respect the system's reduced motion setting.
 - **Q4.** Chrome is the supported browser.
+- **Q5.** Text meets at least 4.5:1 contrast against its background in both modes, except for the explicitly documented brand-color exceptions in the color token and stage tables. Meaning is never conveyed by color alone. Focus rings, chart labels, axes, legends and tooltips remain visible in either mode.
+- **Q6.** Dark mode adds no dependency unless the build plan explains why one is needed.
 
 ---
 
@@ -449,7 +453,7 @@ A timeline merges activities and stage changes in the backend, removes duplicate
 
 ### Shell
 
-A white rounded bar across the top holds the Accountable wordmark, set in Instrument Sans, then the five sections with icons and labels, and today's date at the far right. The current section is a Sea Green pill with Midnight text. The bar floats on the page background with space around it, so there's no line across the top of the page. There's no logo yet: `assets/accountable.jpg` is the course illustration.
+A rounded bar across the top holds the Accountable wordmark, set in Instrument Sans, then the five sections with icons and labels, a light/dark mode toggle, and today's date at the far right. In light mode it stays white as before. In dark mode it uses the dark panel token. The current section is a Sea Green pill with Midnight text in both modes. The bar floats on the page background with space around it, so there's no line across the top of the page. There's no logo yet: `assets/accountable.jpg` is the course illustration.
 
 ### Dashboard
 
@@ -518,20 +522,23 @@ The brand skill is the source for all of this.
 
 ### Color tokens
 
-| Token | Value | Use |
-|---|---|---|
-| Page | `#F0F4F5` | Page background, row hover |
-| Panel | `#FFFFFF` | Panels and cards |
-| Ink | `#073B4C` Midnight | All body text and headings |
-| Muted ink | `#4A6B76` | Secondary text (5.74:1 on white, 5.19:1 on Page) |
-| Primary | `#06D6A0` Sea Green, Midnight text | Main buttons, current section |
-| Sea Green text | `#047A5B` | If Sea Green is ever needed as text (5.33:1 on white, 4.81:1 on Page) |
-| Marigold text | `#866522` | If Marigold is ever needed as text (5.39:1 on white, 4.86:1 on Page) |
-| Information | `#118AB2` Cerulean, white text | Focus rings, stage-change entries, charts |
-| Alert | `#EF476F` Raspberry, white text | Delete buttons, charts |
-| Small chip, Information | `#107FA4`, white text | Negotiation chips (4.57:1) |
-| Small chip, Alert | `#D23E62`, white text | Late, Overdue and Lost chips (4.56:1) |
-| Late tint | `#FDECF1` | Late cards (Midnight text on it is 10.61:1) |
+| Token | Light value | Dark value | Use |
+|---|---|---|---|
+| Page | `#F0F4F5` | `#04232E` | Page background, row hover |
+| Panel | `#FFFFFF` | `#000000` | Panels, cards, dialogs and chart surfaces |
+| Ink | `#073B4C` Midnight | `#CDD8DB` Sea Mist | All body text and headings |
+| Muted ink | `#4A6B76` | `#9FB2B8` | Secondary text; at least 4.5:1 on the matching page and panel surfaces |
+| Primary | `#06D6A0` Sea Green, Midnight text | `#06D6A0` Sea Green, Midnight text | Main buttons and current section |
+| Sea Green text | `#047A5B` | `#58E6B6` | Sea Green when used as text, at least 4.5:1 on the mode's page and panel surfaces |
+| Marigold text | `#866522` | `#FFD475` | Marigold when used as text, at least 4.5:1 on the mode's page and panel surfaces |
+| Information | `#118AB2` Cerulean, white text | `#118AB2` Cerulean, white text | Focus rings, stage-change entries and charts |
+| Alert | `#EF476F` Raspberry, white text | `#EF476F` Raspberry, white text | Delete buttons and charts |
+| Chart grid | `#D6E0E2` | `#31515B` | Horizontal chart grid lines |
+| Small chip, Information | `#107FA4`, white text | `#107FA4`, white text | Negotiation chips (4.57:1) |
+| Small chip, Alert | `#D23E62`, white text | `#D23E62`, white text | Late, Overdue and Lost chips (4.56:1) |
+| Late tint | `#FDECF1`, Midnight text | `#31131C`, Sea Mist text | Late cards |
+
+These are the complete color tokens for the interface. Components use the tokens for the active mode; they do not add local color overrides. The light values preserve the existing appearance. The dark page, panel and ink values follow the brand skill. Text contrast is checked against the rendered surface in both modes.
 
 ### Stage, chip and chart colors
 
@@ -544,7 +551,7 @@ The brand skill is the source for all of this.
 | Won | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
 | Lost | Raspberry `#EF476F` | White |
 
-A stage keeps its color everywhere. Negotiation and Lost chips use the small chip shades above, and larger fills, such as the pipeline band, the funnel and the pipeline's column headers, use the colors in this table. Other sets of three follow the brand's trio:
+A stage keeps its fill and stage text color everywhere in both modes. Negotiation and Lost chips use the small chip shades above, and larger fills, such as the pipeline band, the funnel and the pipeline's column headers, use the colors in this table. Those brand fills retain the documented contrast exceptions; stage names always accompany them, so color is never the only way to identify a stage. Other sets of three follow the brand's trio:
 
 | Set | Sea Green | Marigold | Coral |
 |---|---|---|---|
@@ -577,7 +584,7 @@ Numbers are always in JetBrains Mono, so columns of figures line up. Instrument 
 ### Shapes
 
 - Panels have a 16px radius, cards 10px, inputs and buttons 8px, and chips are fully round.
-- Panels are white on the page background, with no outline and no shadow.
+- Panels use the active mode's panel token on its page background, with no outline and no shadow.
 - There are no gradient fills, and no borders on one edge of a panel. There's no line across the top of the page.
 - Late cards are marked by the chip and tint, never a colored edge.
 - Pipeline columns are headed by a solid block in the stage color, never a colored bar or edge.
@@ -585,12 +592,12 @@ Numbers are always in JetBrains Mono, so columns of figures line up. Instrument 
 
 ### Charts
 
-- **Line chart:** a 2px Midnight line over a solid Sea Green area that runs to the panel's left, right and bottom edges. Won is Midnight, and the fill brings in the brand's primary color without losing the line. The money axis sits inside the panel on the right, and the month labels sit on the fill. The revenue figure sits at the top left on a white backing, so grid lines don't run through it.
+- **Line chart:** a 2px Midnight line over a solid Sea Green area that runs to the panel's left, right and bottom edges. Won is Midnight, and the fill brings in the brand's primary color without losing the line. The money axis sits inside the panel on the right, and the month labels sit on the fill. The revenue figure sits at the top left on a panel-colored backing, so grid lines don't run through it. In dark mode, chart text and backing use the dark ink and panel tokens.
 - **Line's current month:** the last segment is dashed, so an unfinished month doesn't look like a fall in sales.
-- **Bar chart:** thin Midnight bars with 4px rounded tops. The current month is a lighter tint of the same color, labeled "so far".
-- **Sales funnel:** stacked segments narrowing from top to bottom, in stage colors, with 2px gaps and softly rounded corners. The top edge of each segment is as wide as the value that reached it, and the last segment tapers a little further so the shape ends in a neat spout. Each stage name sits inside its segment in the stage's text color. Its full value sits to the right in ink, joined by a dotted leader line. The percentage carried forward sits in a pale pill level with the join between two stages, because it describes the step between them. Build it with Recharts' `FunnelChart` and a custom `shape`.
+- **Bar chart:** thin Midnight bars with 4px rounded tops. In dark mode the bars use Sea Mist. The current month is a lighter tint of the mode's bar color, labeled "so far".
+- **Sales funnel:** stacked segments narrowing from top to bottom, in stage colors, with 2px gaps and softly rounded corners. The top edge of each segment is as wide as the value that reached it, and the last segment tapers a little further so the shape ends in a neat spout. Each stage name sits inside its segment in the stage's text color. Its full value sits to the right in the active mode's ink, joined by a dotted leader line. The percentage carried forward sits in a pill using the active mode's panel and ink tokens level with the join between two stages, because it describes the step between them. Build it with Recharts' `FunnelChart` and a custom `shape`.
 - **Pipeline band:** compact blocks, 76px tall, sized by value with 2px gaps. A small stage keeps a minimum width so its label still fits.
-- **All charts:** one axis per chart, so revenue and deal count are never on the same one. Pale horizontal grid lines only. Direct labels on the current month only, which is usually the highest in the sample data. Text is in ink, never the series color. Each chart has a hover tooltip.
+- **All charts:** one axis per chart, so revenue and deal count are never on the same one. Horizontal grid lines use a subtle token for the active mode. Direct labels on the current month only, which is usually the highest in the sample data. Text is in the active mode's ink, never the series color. Hover tooltips use the active mode's panel, ink and muted ink tokens.
 - **Money on axes:** shortened with the currency, such as `$40k` and `$1.2M`.
 
 ### Motion
@@ -690,6 +697,8 @@ There's no sign-in, so the app relies on being reachable only from this computer
 - Drags use `page.mouse` with several small moves, because dnd-kit needs to see the pointer travel.
 - A stress run fills a test database to the limits in Q1 and checks the timings. It runs last and alone, because timings need a quiet machine.
 - Tests reach the app at 127.0.0.1, so a slow lookup of the name `localhost` can't stall them, and Chrome runs with `--disable-gpu`, because browsers compiling shaders side by side can hang on macOS.
+- A mode test checks that the toggle switches modes and that the selected mode remains after reloading.
+- Save four PNG screenshots under `docs/changes/dark-mode/`: dashboard-light.png, dashboard-dark.png, pipeline-light.png and pipeline-dark.png.
 
 | Criterion | Requirements | End-to-end file |
 |---|---|---|
@@ -704,6 +713,7 @@ There's no sign-in, so the app relies on being reachable only from this computer
 | 9. Real use | Everything | By hand, below |
 | Layout, console, keyboard, Chrome | N3, Q2, Q3, Q4 | `e2e/quality.spec.ts` |
 | Speed at the limits | Q1 | `e2e/stress.spec.ts` |
+| Light and dark modes | N3, N3a, N3b, Q5 | `e2e/quality.spec.ts` |
 | Keeping data on this computer | Security | `e2e/security.spec.ts`, `backend/tests/test_every_route.py`, `backend/tests/test_security.py` |
 | When things go wrong | N4, N6, F10, F11, D1, P4 | `e2e/failures.spec.ts`, `frontend/src/crm/forms/forms.test.tsx`, `frontend/src/crm/queries.test.tsx` |
 | Layout rules | Layout rules | `backend/tests/test_layout.py`, `frontend/src/layout.test.ts` |
