@@ -1,6 +1,14 @@
 from sqlalchemy import delete
 
-from backend.db import activities, deals, engine, initialize_database, organizations, stage_events, contacts
+from backend.db import (
+    activities,
+    contacts,
+    deals,
+    engine,
+    initialize_database,
+    organizations,
+    stage_events,
+)
 from backend.seed import seed_database
 
 initialize_database(seed_if_empty=False)

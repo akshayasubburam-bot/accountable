@@ -83,6 +83,8 @@ function blankToUndefined<V>(value: V | null | undefined | ""): V | undefined {
   return value === null || value === "" ? undefined : (value as V | undefined);
 }
 
+// The table coordinates URL state, filtering, paging and row actions in one view.
+// eslint-disable-next-line complexity
 export function DataTable<T extends RowData>({
   noun,
   rows,

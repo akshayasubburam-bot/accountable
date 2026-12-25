@@ -47,7 +47,9 @@ describe("api", () => {
     const fetchMock = vi.fn<typeof fetch>(async () => reply(200, {}));
     vi.stubGlobal("fetch", fetchMock);
     await api("/organizations", { method: "POST", body: { name: "Acme" } });
-    const init = fetchMock.mock.calls[0][1];
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init).toBeDefined();
+    if (!init) throw new Error("fetch was not called");
     expect(init.headers).toEqual({ "Content-Type": "application/json" });
     expect(init.body).toBe('{"name":"Acme"}');
   });

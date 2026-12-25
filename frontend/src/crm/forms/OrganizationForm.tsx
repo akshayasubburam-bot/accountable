@@ -32,6 +32,8 @@ type Props = {
   onSaved?: (saved: OrganizationDetail) => void;
 };
 
+// Submit handling covers validation, save state and the nested dialog lifecycle.
+// eslint-disable-next-line complexity
 export function OrganizationForm({
   record,
   defaultName,

@@ -65,9 +65,9 @@ def list_contacts() -> list[schemas.ContactRow]:
 def add_contact(body: schemas.ContactCreate) -> schemas.ContactDetail:
     with db.writing() as conn:
         _check_organization(conn, body.organization_id)
-        new_id = conn.execute(
-            insert(contacts).values(**body.model_dump())
-        ).inserted_primary_key[0]
+        new_id = db.inserted_id(
+            conn.execute(insert(contacts).values(**body.model_dump()))
+        )
         return _detail(conn, new_id)
 
 
@@ -110,20 +110,22 @@ def delete_contact(contact_id: schemas.PathId) -> None:
 def contact_impact(contact_id: schemas.PathId) -> schemas.ContactImpact:
     with db.reading() as conn:
         _get(conn, contact_id)
-        return {
-            "deals": conn.scalar(
-                select(func.count())
-                .select_from(deals)
-                .where(deals.c.main_contact_id == contact_id)
-            )
-            or 0,
-            "activities": conn.scalar(
-                select(func.count())
-                .select_from(activities)
-                .where(activities.c.contact_id == contact_id)
-            )
-            or 0,
-        }
+        return schemas.ContactImpact.model_validate(
+            {
+                "deals": conn.scalar(
+                    select(func.count())
+                    .select_from(deals)
+                    .where(deals.c.main_contact_id == contact_id)
+                )
+                or 0,
+                "activities": conn.scalar(
+                    select(func.count())
+                    .select_from(activities)
+                    .where(activities.c.contact_id == contact_id)
+                )
+                or 0,
+            }
+        )
 
 
 @router.get("/{contact_id}/timeline")
@@ -134,4 +136,6 @@ def contact_timeline(
 ) -> schemas.Timeline:
     with db.reading() as conn:
         _get(conn, contact_id)
-        return timeline.for_contact(conn, contact_id, limit, offset)
+        return schemas.Timeline.model_validate(
+            timeline.for_contact(conn, contact_id, limit, offset)
+        )

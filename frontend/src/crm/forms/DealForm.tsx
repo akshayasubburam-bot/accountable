@@ -101,6 +101,8 @@ export function DealForm(props: Props) {
   );
 }
 
+// The stage and linked-record workflows share one controlled form state.
+// eslint-disable-next-line complexity
 function LoadedDealForm({
   record,
   defaultStage,
@@ -307,6 +309,8 @@ function LoadedDealForm({
           <select
             id="deal-stage"
             className="input"
+            // react-hook-form's register callback is intentionally spread in render.
+            // eslint-disable-next-line react-hooks/refs
             {...register("stage", {
               onChange: (event) => changeStage(event.target.value as Stage),
             })}

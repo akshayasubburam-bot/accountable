@@ -1,7 +1,7 @@
 """The dashboard's figures and the funnel, all in one reply."""
 
 from datetime import date, datetime
-from typing import Any
+from typing import Annotated, Any, TypedDict
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import and_, select
@@ -15,6 +15,15 @@ router = APIRouter()
 MONTHS = 12
 RECENT = 10
 FUNNEL_STAGES = rules.STAGES[:5]  # New to Won. Lost isn't a step on the way to a sale.
+
+
+class Month(TypedDict):
+    month: str
+    label: str
+    revenue: int
+    deals: int
+
+
 MONTH_LABELS = [
     "Jan",
     "Feb",
@@ -36,9 +45,9 @@ def whole_percent(part: int, whole: int) -> int:
     return 0 if whole == 0 else (part * 200 + whole) // (whole * 2)
 
 
-def month_series(won: list[Any], today: date) -> list[dict[str, Any]]:
+def month_series(won: list[Any], today: date) -> list[Month]:
     index = today.year * 12 + today.month - 1
-    months = []
+    months: list[Month] = []
     for back in range(MONTHS - 1, -1, -1):
         year, month = (index - back) // 12, (index - back) % 12 + 1
         months.append(
@@ -58,7 +67,7 @@ def month_series(won: list[Any], today: date) -> list[dict[str, Any]]:
     return months
 
 
-def funnel(all_deals: list[Any], changes: list[Any]) -> list[dict[str, Any]]:
+def funnel(all_deals: Any, changes: Any) -> list[dict[str, Any]]:
     """Value that has reached each stage, from each deal's furthest stage so far.
 
     The history is what counts, so moving back removes nothing. Being lost isn't
@@ -122,14 +131,14 @@ def follow_ups(conn, today: date) -> dict[str, Any]:
         }
         for row in rows
     ]
-    overdue = sum(item["overdue"] for item in items)
+    overdue = sum(1 for item in items if item["overdue"])
     return {"overdue": overdue, "upcoming": len(items) - overdue, "items": items}
 
 
 @router.get("/dashboard")
 def dashboard(
-    today: date = Depends(db.local_today),
-    now: datetime = Depends(db.utc_now),
+    today: Annotated[date, Depends(db.local_today)],
+    now: Annotated[datetime, Depends(db.utc_now)],
 ) -> schemas.Dashboard:
     with db.reading() as conn:
         all_deals = conn.execute(
@@ -156,30 +165,34 @@ def dashboard(
     open_value = sum(deal.value for deal in open_deals)
     expected = rules.expected_total(open_deals)
 
-    return {
-        "today": today,
-        "overdue_follow_ups": waiting["overdue"],
-        "late_deals": sum(
-            rules.is_late(deal.stage, deal.close_date, today) for deal in open_deals
-        ),
-        "revenue_this_month": months[-1]["revenue"],
-        "revenue_last_month": months[-2]["revenue"],
-        "deals_won_this_month": months[-1]["deals"],
-        "deals_won_last_month": months[-2]["deals"],
-        "open_pipeline": open_value,
-        "open_deals": len(open_deals),
-        "expected_revenue": expected,
-        "expected_share": whole_percent(expected, open_value),
-        "months": months,
-        "band": [
-            {
-                "stage": stage,
-                "value": sum(deal.value for deal in open_deals if deal.stage == stage),
-                "count": sum(deal.stage == stage for deal in open_deals),
-            }
-            for stage in rules.OPEN_STAGES
-        ],
-        "funnel": funnel(all_deals, changes),
-        "follow_ups": waiting,
-        "recent": recent,
-    }
+    return schemas.Dashboard.model_validate(
+        {
+            "today": today,
+            "overdue_follow_ups": waiting["overdue"],
+            "late_deals": sum(
+                rules.is_late(deal.stage, deal.close_date, today) for deal in open_deals
+            ),
+            "revenue_this_month": months[-1]["revenue"],
+            "revenue_last_month": months[-2]["revenue"],
+            "deals_won_this_month": months[-1]["deals"],
+            "deals_won_last_month": months[-2]["deals"],
+            "open_pipeline": open_value,
+            "open_deals": len(open_deals),
+            "expected_revenue": expected,
+            "expected_share": whole_percent(expected, open_value),
+            "months": months,
+            "band": [
+                {
+                    "stage": stage,
+                    "value": sum(
+                        deal.value for deal in open_deals if deal.stage == stage
+                    ),
+                    "count": sum(deal.stage == stage for deal in open_deals),
+                }
+                for stage in rules.OPEN_STAGES
+            ],
+            "funnel": funnel(all_deals, changes),
+            "follow_ups": waiting,
+            "recent": recent,
+        }
+    )

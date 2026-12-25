@@ -71,6 +71,11 @@ export function setup() {
   const nodeIssue = nodeProblem(process.versions.node);
   if (nodeIssue) stop(nodeIssue);
 
+  const backendPath = path.join(ROOT, "backend");
+  process.env.PYTHONPATH = [backendPath, process.env.PYTHONPATH]
+    .filter(Boolean)
+    .join(path.delimiter);
+
   const uvFound = runSync("uv", ["--version"], { stdio: "ignore" }).status === 0;
   const uvIssue = uvProblem(uvFound);
   if (uvIssue) stop(uvIssue);
@@ -91,7 +96,10 @@ export function setup() {
     }
   }
 
-  if (runSync("uv", ["sync", "--frozen", "--quiet"]).status !== 0) {
+  if (
+    runSync("uv", ["sync", "--frozen", "--no-install-project", "--quiet"])
+      .status !== 0
+  ) {
     stop("Couldn't set up the backend. The first run needs an internet connection.");
   }
 }

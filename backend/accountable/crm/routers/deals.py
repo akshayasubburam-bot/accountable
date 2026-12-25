@@ -1,6 +1,6 @@
-from datetime import date, datetime
 from collections.abc import Mapping
-from typing import Any
+from datetime import date, datetime
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import delete, func, select, update
@@ -93,8 +93,8 @@ def list_deals() -> list[schemas.Deal]:
 @router.post("", status_code=201)
 def add_deal(
     body: schemas.DealCreate,
-    today: date = Depends(db.local_today),
-    now: datetime = Depends(db.utc_now),
+    today: Annotated[date, Depends(db.local_today)],
+    now: Annotated[datetime, Depends(db.utc_now)],
 ) -> schemas.Deal:
     values = body.model_dump()
     if values["close_date"] is None and values["stage"] in rules.OPEN_STAGES:
@@ -115,8 +115,8 @@ def get_deal(deal_id: schemas.PathId) -> schemas.Deal:
 def edit_deal(
     deal_id: schemas.PathId,
     body: schemas.DealUpdate,
-    today: date = Depends(db.local_today),
-    now: datetime = Depends(db.utc_now),
+    today: Annotated[date, Depends(db.local_today)],
+    now: Annotated[datetime, Depends(db.utc_now)],
 ) -> schemas.Deal:
     fields = body.model_dump(exclude_unset=True)
     with db.writing() as conn:
@@ -147,8 +147,8 @@ def edit_deal(
 def move_deal(
     deal_id: schemas.PathId,
     body: schemas.DealMove,
-    today: date = Depends(db.local_today),
-    now: datetime = Depends(db.utc_now),
+    today: Annotated[date, Depends(db.local_today)],
+    now: Annotated[datetime, Depends(db.utc_now)],
 ) -> schemas.MoveResult:
     with db.writing() as conn:
         _get(conn, deal_id)
@@ -180,7 +180,7 @@ def delete_deal(deal_id: schemas.PathId) -> None:
 def deal_impact(deal_id: schemas.PathId) -> schemas.DealImpact:
     with db.reading() as conn:
         row = _get(conn, deal_id)
-        return {
+        impact = {
             "activities": conn.scalar(
                 select(func.count())
                 .select_from(activities)

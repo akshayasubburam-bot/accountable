@@ -26,6 +26,9 @@ import { flushSync } from "react-dom";
 
 import { STAGES, columns as toColumns, type Move } from "../deals";
 import type { Deal, Stage } from "../queries";
+
+// The board region delegates pointer and keyboard input to its shared drag sensor.
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 import { Column } from "./Column";
 import { DealCardLifted } from "./DealCard";
 
@@ -169,49 +172,32 @@ function Columns({
   useLayoutEffect(() => {
     listenersRef.current = listeners;
   }, [listeners]);
-  const containerRef = useRef<HTMLDivElement>(null);
 
-  useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+  function arm(target: EventTarget | null): HTMLElement | null {
+    const card = (target as HTMLElement | null)?.closest<HTMLElement>(
+      "[data-deal-id]",
+    );
+    if (!card) return null;
+    flushSync(() => setArmedId(Number(card.dataset.dealId)));
+    setNodeRef(card);
+    return card;
+  }
 
-    function arm(target: EventTarget | null): HTMLElement | null {
-      const card = (target as HTMLElement | null)?.closest<HTMLElement>(
-        "[data-deal-id]",
-      );
-      if (!card) return null;
-      flushSync(() => setArmedId(Number(card.dataset.dealId)));
-      setNodeRef(card);
-      return card;
-    }
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (arm(event.target)) listenersRef.current?.onPointerDown?.(event);
+  }
 
-    function handlePointerDown(event: globalThis.PointerEvent) {
-      if (arm(event.target))
-        listenersRef.current?.onPointerDown?.(
-          event as unknown as PointerEvent<HTMLDivElement>,
-        );
-    }
-
-    function handleKeyDown(event: globalThis.KeyboardEvent) {
-      if (KEYBOARD_CODES.start.includes(event.code) && arm(event.target))
-        listenersRef.current?.onKeyDown?.(
-          event as unknown as KeyboardEvent<HTMLDivElement>,
-        );
-    }
-
-    container.addEventListener("pointerdown", handlePointerDown);
-    container.addEventListener("keydown", handleKeyDown);
-    return () => {
-      container.removeEventListener("pointerdown", handlePointerDown);
-      container.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [setNodeRef]);
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (KEYBOARD_CODES.start.includes(event.code) && arm(event.target))
+      listenersRef.current?.onKeyDown?.(event);
+  }
 
   return (
     <div
       role="region"
       aria-label="Deal pipeline"
-      ref={containerRef}
+      onPointerDown={handlePointerDown}
+      onKeyDown={handleKeyDown}
       data-dragging={draggingId !== null}
       className="grid min-h-0 flex-1 grid-cols-[repeat(6,minmax(0,1fr))] gap-2 px-5 pb-4"
     >
@@ -370,12 +356,16 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
     setDropState(findDrop(event));
   }
 
+  // Cleanup mutates drag refs as well as React state; the callback must stay stable.
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const finish = useCallback(() => {
     setDraggingId(null);
     setDropState(null);
     slots.current.clear();
   }, [setDropState]);
 
+  // This is a timer callback and a layout-effect dependency, so it stays memoized.
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const settle = useCallback(() => {
     if (settleTimer.current === null) return;
     clearTimeout(settleTimer.current);

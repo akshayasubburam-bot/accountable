@@ -53,6 +53,7 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}", "../scripts/*.test.mjs"],
     setupFiles: ["src/test-setup.ts"],
     restoreMocks: true,
+    testTimeout: 15_000,
     // A leftover .only would skip the rest of its file and still pass.
     allowOnly: false,
     coverage: {

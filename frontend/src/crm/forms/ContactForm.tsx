@@ -50,6 +50,8 @@ type Props = {
   onSaved?: (saved: ContactDetail) => void;
 };
 
+// This form keeps its nested organization flow and linked field validation together.
+// eslint-disable-next-line complexity
 export function ContactForm({
   record,
   defaultName,

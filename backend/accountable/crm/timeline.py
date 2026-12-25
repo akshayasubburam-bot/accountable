@@ -5,8 +5,8 @@ from typing import Any
 
 from sqlalchemy import (
     ColumnElement,
+    CompoundSelect,
     Connection,
-    Select,
     func,
     literal,
     or_,
@@ -28,7 +28,7 @@ activities_with_names = activities.outerjoin(
 
 def _merged(
     activity_scope: ColumnElement[bool], change_scope: ColumnElement[bool]
-) -> Select:
+) -> CompoundSelect:
     from_activities = (
         select(
             literal("activity").label("kind"),
@@ -102,7 +102,9 @@ def _as_date(value: Any) -> Any:
     return value[:10] if isinstance(value, str) else value
 
 
-def _page(conn: Connection, merged: Select, limit: int, offset: int) -> dict[str, Any]:
+def _page(
+    conn: Connection, merged: CompoundSelect, limit: int, offset: int
+) -> dict[str, Any]:
     everything = merged.subquery()
     total = conn.scalar(select(func.count()).select_from(everything))
     # The kind and id keep the order stable when entries share a time, so a page

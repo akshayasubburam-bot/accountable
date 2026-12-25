@@ -47,24 +47,24 @@ def live() -> dict:
 
 def declared() -> dict:
     result = {}
-    for table_name, table in db.metadata.tables.items():
+    for table_name, table_definition in db.metadata.tables.items():
         result[table_name] = {
             "columns": {
                 column.name: (str(column.type), column.nullable)
-                for column in table.columns
+                for column in table_definition.columns
             },
             "indexes": {
                 index.name: tuple(column.name for column in index.columns)
-                for index in table.indexes
+                for index in table_definition.indexes
             },
             "checks": {
                 constraint.name: str(constraint.sqltext)
-                for constraint in table.constraints
+                for constraint in table_definition.constraints
                 if constraint.__class__.__name__ == "CheckConstraint"
             },
             "foreign_keys": {
                 (tuple(key.constraint.column_keys), key.column.table.name, key.ondelete)
-                for key in table.foreign_keys
+                for key in table_definition.foreign_keys
             },
         }
     return result

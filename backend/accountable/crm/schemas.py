@@ -1,9 +1,9 @@
 """Pydantic request and reply models, and the plain-English messages for bad input."""
 
 import re
+from collections.abc import Mapping, Sequence
 from datetime import UTC, date, datetime
-from typing import Annotated, Any, Literal, Sequence
-from collections.abc import Mapping
+from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 from fastapi import Path
@@ -176,7 +176,7 @@ class OrganizationCreate(Request):
 
 
 class OrganizationUpdate(Request):
-    name: Name | None = None
+    name: Name = Field(default=None)  # ty: ignore[invalid-assignment]
     website: Website | None = None
     industry: OptionalText | None = None
     notes: OptionalText | None = None
@@ -235,12 +235,12 @@ class ContactCreate(Request):
 
 
 class ContactUpdate(Request):
-    name: Name | None = None
+    name: Name = Field(default=None)  # ty: ignore[invalid-assignment]
     organization_id: Id | None = None
     email: Email | None = None
     phone: OptionalText | None = None
     job_title: OptionalText | None = None
-    status: Status | None = None
+    status: Status = Field(default=None)  # ty: ignore[invalid-assignment]
 
 
 class Contact(BaseModel):
@@ -281,13 +281,13 @@ class DealCreate(Request):
 
 
 class DealUpdate(Request):
-    name: Name | None = None
+    name: Name = Field(default=None)  # ty: ignore[invalid-assignment]
     organization_id: Id | None = None
     main_contact_id: Id | None = None
-    stage: Stage | None = None
-    value: Dollars | None = None
-    probability: Probability | None = None
-    close_date: date | None = None
+    stage: Stage = Field(default=None)  # ty: ignore[invalid-assignment]
+    value: Dollars = Field(default=None)  # ty: ignore[invalid-assignment]
+    probability: Probability = Field(default=None)  # ty: ignore[invalid-assignment]
+    close_date: date = Field(default=None)  # ty: ignore[invalid-assignment]
 
 
 class DealMove(Request):
@@ -341,11 +341,11 @@ class ActivityCreate(Request):
 
 
 class ActivityUpdate(Request):
-    type: ActivityType | None = None
-    description: Description | None = None
-    occurred_at: IncomingTime | None = None
+    type: ActivityType = Field(default=None)  # ty: ignore[invalid-assignment]
+    description: Description = Field(default=None)  # ty: ignore[invalid-assignment]
+    occurred_at: IncomingTime = Field(default=None)  # ty: ignore[invalid-assignment]
     follow_up_date: date | None = None
-    follow_up_done: StrictBool | None = None
+    follow_up_done: StrictBool = Field(default=None)  # ty: ignore[invalid-assignment]
 
 
 class Activity(BaseModel):

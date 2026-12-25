@@ -173,3 +173,10 @@ The end-to-end tests run side by side, using a number of workers chosen from you
 - Added Vitest coverage for the default mode, toggling and restoring the saved mode. Added a Playwright proof for switching, persistence after reload and dark dialog colors.
 - Saved dashboard and pipeline screenshots in both modes under `docs/changes/dark-mode/`.
 - The focused Vitest and Playwright tests pass. `npm run check` still fails on existing repository-wide formatting, lint, typing, backend test collection, coverage and Playwright drag findings; Gitleaks also cannot start in this environment.
+
+## Intent review and verification (2026-12-25)
+
+- Added coverage for the Pipeline board, including stage totals, late deals, adding a deal to a stage, empty state and retry behavior. Added regression fixes for the organization search and Python context manager type annotations.
+- `npm run check:quick` passes: 1,170 unit tests pass and frontend branch coverage is 70.97% (above the 70% threshold). Gitleaks could not execute because Windows denied access to its installed binary (`spawnSync gitleaks EPERM`).
+- Full `npm run check` is not yet passing. End-to-end app-copy tests fail when stopping/restarting copied servers and report fixed-port conflicts; the runner then stalls before printing its final summary. The test helper's process shutdown behavior needs a Windows-safe fix.
+- Captured the intent review screenshots at 1440×900 under `docs/changes/intent-review/` for the dashboard, organizations, contacts, deals, pipeline and three record details.

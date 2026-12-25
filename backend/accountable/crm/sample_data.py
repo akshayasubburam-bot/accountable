@@ -8,9 +8,11 @@ addresses use the reserved .example domain.
 import calendar
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from typing import Any
 
 from sqlalchemy import Connection, insert
 
+from accountable import db
 from accountable.crm import rules
 from accountable.crm.tables import activities, contacts, organizations
 
@@ -528,16 +530,18 @@ def _add_people(
     start = moment(today - timedelta(days=400), 1)
     org_ids = {}
     for name, slug, industry, notes in ORGANIZATIONS:
-        org_ids[name] = conn.execute(
-            insert(organizations).values(
-                name=name,
-                website=f"https://www.{slug}.example",
-                industry=industry,
-                notes=notes,
-                created_at=start,
-                updated_at=start,
+        org_ids[name] = db.inserted_id(
+            conn.execute(
+                insert(organizations).values(
+                    name=name,
+                    website=f"https://www.{slug}.example",
+                    industry=industry,
+                    notes=notes,
+                    created_at=start,
+                    updated_at=start,
+                )
             )
-        ).inserted_primary_key[0]
+        )
 
     slugs = {name: slug for name, slug, _industry, _notes in ORGANIZATIONS}
     people = list(MAIN_CONTACTS)
@@ -558,18 +562,20 @@ def _add_people(
     all_ids = []
     for number, (name, organization, job_title, status) in enumerate(people):
         address = name.lower().replace(" ", ".").replace("á", "a").replace("é", "e")
-        contact_id = conn.execute(
-            insert(contacts).values(
-                name=name,
-                email=f"{address}@{slugs[organization]}.example",
-                phone=f"(212) 555-01{number % 100:02d}",
-                job_title=job_title,
-                organization_id=org_ids[organization],
-                status=status,
-                created_at=start,
-                updated_at=start,
+        contact_id = db.inserted_id(
+            conn.execute(
+                insert(contacts).values(
+                    name=name,
+                    email=f"{address}@{slugs[organization]}.example",
+                    phone=f"(212) 555-01{number % 100:02d}",
+                    job_title=job_title,
+                    organization_id=org_ids[organization],
+                    status=status,
+                    created_at=start,
+                    updated_at=start,
+                )
             )
-        ).inserted_primary_key[0]
+        )
         contact_ids[name] = contact_id
         all_ids.append(contact_id)
     return org_ids, contact_ids, all_ids
@@ -613,7 +619,7 @@ def fill(conn: Connection, today: date) -> None:
     org_ids, contact_ids, all_contacts = _add_people(conn, today)
 
     deal_ids: dict[str, int] = {}
-    rows = []
+    rows: list[dict[str, Any]] = []
     number = 0
     walks = [*_open_walks(today), *_won_walks(today), *_lost_walks(today)]
     for deal_number, walk in enumerate(walks):

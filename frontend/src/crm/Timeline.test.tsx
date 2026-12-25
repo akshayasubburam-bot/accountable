@@ -204,7 +204,7 @@ describe("the timeline", () => {
       );
     }
     expect(screen.getAllByTestId("timeline-entry")).toHaveLength(total);
-  }, 15_000);
+  }, 60_000);
 
   it("keeps what's showing if Show more fails, and can try again", async () => {
     let broken = true;

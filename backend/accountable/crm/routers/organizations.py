@@ -87,9 +87,9 @@ def list_organizations() -> list[schemas.OrganizationRow]:
 @router.post("", status_code=201)
 def add_organization(body: schemas.OrganizationCreate) -> schemas.OrganizationDetail:
     with db.writing() as conn:
-        new_id = conn.execute(
-            insert(organizations).values(**body.model_dump())
-        ).inserted_primary_key[0]
+        new_id = db.inserted_id(
+            conn.execute(insert(organizations).values(**body.model_dump()))
+        )
         return _detail(conn, new_id)
 
 
@@ -126,20 +126,22 @@ def delete_organization(organization_id: schemas.PathId) -> None:
 def organization_impact(organization_id: schemas.PathId) -> schemas.OrganizationImpact:
     with db.reading() as conn:
         _get(conn, organization_id)
-        return {
-            "contacts": conn.scalar(
-                select(func.count())
-                .select_from(contacts)
-                .where(contacts.c.organization_id == organization_id)
-            )
-            or 0,
-            "deals": conn.scalar(
-                select(func.count())
-                .select_from(deals)
-                .where(deals.c.organization_id == organization_id)
-            )
-            or 0,
-        }
+        return schemas.OrganizationImpact.model_validate(
+            {
+                "contacts": conn.scalar(
+                    select(func.count())
+                    .select_from(contacts)
+                    .where(contacts.c.organization_id == organization_id)
+                )
+                or 0,
+                "deals": conn.scalar(
+                    select(func.count())
+                    .select_from(deals)
+                    .where(deals.c.organization_id == organization_id)
+                )
+                or 0,
+            }
+        )
 
 
 @router.get("/{organization_id}/timeline")
@@ -150,4 +152,6 @@ def organization_timeline(
 ) -> schemas.Timeline:
     with db.reading() as conn:
         _get(conn, organization_id)
-        return timeline.for_organization(conn, organization_id, limit, offset)
+        return schemas.Timeline.model_validate(
+            timeline.for_organization(conn, organization_id, limit, offset)
+        )

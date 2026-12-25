@@ -7,7 +7,7 @@
 // The database path is chosen here, once, because Playwright reads its config again
 // in every worker: a path made there would differ between the servers and the resets.
 
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { availableParallelism, tmpdir, totalmem } from "node:os";
 import path from "node:path";
 
@@ -32,6 +32,11 @@ try {
   process.exit(1);
 }
 
+const localTemp = path.join(ROOT, "node_modules", ".cache", "accountable-test-tmp");
+mkdirSync(localTemp, { recursive: true });
+process.env.TEMP = localTemp;
+process.env.TMP = localTemp;
+process.env.TMPDIR = localTemp;
 const folder = mkdtempSync(path.join(tmpdir(), "accountable-test-"));
 const report = (name) => path.join(folder, name);
 const text = (file) => readFileSync(report(file), "utf8");
@@ -39,6 +44,10 @@ const text = (file) => readFileSync(report(file), "utf8");
 const env = {
   ...process.env,
   ACCOUNTABLE_DB: report("test.db"),
+  TEMP: localTemp,
+  TMP: localTemp,
+  TMPDIR: localTemp,
+  PYTHONPATH: [ROOT, process.env.PYTHONPATH].filter(Boolean).join(path.delimiter),
   COVERAGE_FILE: report("backend.coverage"),
   // Kept between runs to save filling it each time, and apart from the cache npm run dev uses.
   ACCOUNTABLE_VITE_CACHE: path.join(ROOT, "node_modules", ".vite-test"),

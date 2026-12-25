@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import delete, insert, select, update
@@ -24,7 +25,7 @@ def _get(conn, activity_id: int) -> RowMapping:
 
 @router.post("", status_code=201)
 def add_activity(
-    body: schemas.ActivityCreate, now: datetime = Depends(db.utc_now)
+    body: schemas.ActivityCreate, now: Annotated[datetime, Depends(db.utc_now)]
 ) -> schemas.Activity:
     values = body.model_dump()
     if (values["contact_id"] is None) == (values["deal_id"] is None):
@@ -38,9 +39,7 @@ def add_activity(
                 and conn.scalar(select(table.c.id).where(table.c.id == chosen)) is None
             ):
                 raise schemas.FieldError({field: "That record no longer exists"})
-        new_id = conn.execute(insert(activities).values(**values)).inserted_primary_key[
-            0
-        ]
+        new_id = db.inserted_id(conn.execute(insert(activities).values(**values)))
         return schemas.Activity.model_validate(_get(conn, new_id))
 
 

@@ -50,11 +50,11 @@ export function mockApi(routes: Record<string, unknown | Handler>): Call[] {
   return calls;
 }
 
-export function renderApp(ui: ReactNode) {
+export function renderApp(ui: ReactNode, initialEntries = ["/"]) {
   const client = new QueryClient({ defaultOptions: queryDefaults });
   const view = render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>{ui}</MemoryRouter>
+      <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
     </QueryClientProvider>,
   );
   return { ...view, client };
