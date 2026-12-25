@@ -1,5 +1,7 @@
 # Accountable
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help, read `course/for_agents/`
 
 ## Where to find things
@@ -7,6 +9,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/intent.md`: what we're building
 - `docs/STANDARDS.md`: the standards to follow
 - `docs/TECH_STACK.md`: the stack
+- `.agents/skills/brand/SKILL.md`: the look, for UI work
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work

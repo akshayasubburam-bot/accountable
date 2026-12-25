@@ -1,8 +1,15 @@
 ---
 name: brand
+<<<<<<<< HEAD:.claude/skills/brand/SKILL.md
 description: Accountable's fonts, colors and tone. Use for any UI work.
 ---
 # Brand
+========
+description: Accountable's brand guidelines for fonts, colors, surfaces and tone. Use for any UI work.
+---
+
+# Accountable brand guidelines
+>>>>>>>> harness:.agents/skills/brand/SKILL.md
 
 ## Fonts
 
@@ -13,8 +20,6 @@ From Google Fonts:
 - **Code, numbers and identifiers**: JetBrains Mono
 
 ## Colors
-
-The color scheme for this product:
 
 - **Primary**: Sea Green `#06D6A0`, Midnight text
 - **Secondary**: Marigold `#FFC145`, Midnight text

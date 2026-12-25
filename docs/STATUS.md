@@ -160,3 +160,9 @@ The end-to-end tests run side by side, using a number of workers chosen from you
 ## Checks
 
 - Added `npm run check`, `npm run check:quick`, and `npm run format` with ESLint, Ruff, TypeScript, ty, Gitleaks, and test coverage thresholds. Initial verification is still failing on lint, type, coverage, and backend test findings; Gitleaks is unavailable in this environment.
+
+## Coding agent setup
+
+- Added the project Codex permission profile and Playwright MCP server in `.codex/config.toml`.
+- Added project command rules for `uv` and `npm` in `.codex/rules/default.rules`.
+- Moved brand guidance to `.agents/skills/brand/SKILL.md` and installed the `frontend-design` skill in `.agents/skills/frontend-design/`.
