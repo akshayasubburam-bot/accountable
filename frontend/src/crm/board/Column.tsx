@@ -8,11 +8,11 @@ import type { Deal, Stage } from "../queries";
 import { DealCard } from "./DealCard";
 
 const HEADS: Record<Stage, string> = {
-  new: "bg-sea-green text-ink",
-  qualified: "bg-marigold text-ink",
-  proposal: "bg-coral text-ink",
+  new: "bg-sea-green text-stage-ink",
+  qualified: "bg-marigold text-stage-ink",
+  proposal: "bg-coral text-stage-ink",
   negotiation: "bg-cerulean text-white",
-  won: "bg-ink text-sea-mist",
+  won: "bg-stage-won-fill text-stage-won-ink",
   lost: "bg-raspberry text-white",
 };
 

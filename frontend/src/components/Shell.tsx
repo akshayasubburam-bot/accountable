@@ -2,6 +2,7 @@ import { NavLink, Outlet } from "react-router";
 import { Toaster } from "sonner";
 
 import { formatDate } from "../lib/dates";
+import { useTheme } from "../lib/useTheme";
 import { useToday } from "../lib/useToday";
 import { ConnectionMessage } from "./ConnectionMessage";
 import { Icon, type IconName } from "./Icon";
@@ -16,6 +17,7 @@ const SECTIONS: { to: string; label: string; icon: IconName }[] = [
 
 export function Shell() {
   const today = useToday();
+  const { theme, toggleTheme } = useTheme();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="mx-5 mt-3 flex h-14 flex-none items-center gap-7 rounded-panel bg-panel pr-[18px] pl-5">
@@ -28,7 +30,9 @@ export function Shell() {
               end={to === "/"}
               className={({ isActive }) =>
                 `flex h-9 items-center gap-[7px] rounded-control px-3 font-medium ${
-                  isActive ? "bg-sea-green font-semibold" : "hover:bg-page"
+                  isActive
+                    ? "bg-sea-green text-stage-ink font-semibold"
+                    : "hover:bg-page"
                 }`
               }
             >
@@ -37,6 +41,15 @@ export function Shell() {
             </NavLink>
           ))}
         </nav>
+        <button
+          type="button"
+          className="rounded-control px-3 py-2 text-[13px] font-medium hover:bg-page"
+          aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+          aria-pressed={theme === "dark"}
+          onClick={toggleTheme}
+        >
+          {theme === "light" ? "Dark mode" : "Light mode"}
+        </button>
         <span className="num ml-auto text-[13px] text-muted">
           {formatDate(today)}
         </span>
@@ -47,6 +60,7 @@ export function Shell() {
       </main>
       <Toaster
         position="bottom-center"
+        theme={theme}
         toastOptions={{ className: "font-sans" }}
       />
     </div>

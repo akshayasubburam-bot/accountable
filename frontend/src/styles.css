@@ -17,8 +17,12 @@
   --color-chip-info: #107fa4;
   --color-chip-alert: #d23e62;
   --color-late-tint: #fdecf1;
-  --color-grid: #e4ecee;
+  --color-grid: #d6e0e2;
   --color-bar-soft: #839da5;
+  --color-stage-ink: #073b4c;
+  --color-stage-won-fill: #073b4c;
+  --color-stage-won-ink: #cdd8db;
+  --color-overlay: #073b4c;
 
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
@@ -48,6 +52,20 @@
       transform: scale(1);
     }
   }
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-overlay: #000000;
+  --color-page: #04232e;
+  --color-panel: #000000;
+  --color-ink: #cdd8db;
+  --color-muted: #9fb2b8;
+  --color-sea-green-text: #58e6b6;
+  --color-marigold-text: #ffd475;
+  --color-late-tint: #31131c;
+  --color-grid: #31515b;
+  --color-bar-soft: #cdd8db;
 }
 
 @layer base {
@@ -151,7 +169,7 @@
 
   .btn-primary {
     background: var(--color-sea-green);
-    color: var(--color-ink);
+    color: var(--color-stage-ink);
   }
 
   .btn-secondary {
@@ -161,7 +179,7 @@
 
   .btn-danger {
     background: var(--color-raspberry);
-    color: #fff;
+    color: #ffffff;
   }
 
   .icon-btn {
@@ -213,5 +231,6 @@
   .panel {
     border-radius: var(--radius-panel);
     background: var(--color-panel);
+    color: var(--color-ink);
   }
 }

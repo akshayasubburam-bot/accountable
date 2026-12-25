@@ -166,3 +166,10 @@ The end-to-end tests run side by side, using a number of workers chosen from you
 - Added the project Codex permission profile and Playwright MCP server in `.codex/config.toml`.
 - Added project command rules for `uv` and `npm` in `.codex/rules/default.rules`.
 - Moved brand guidance to `.agents/skills/brand/SKILL.md` and installed the `frontend-design` skill in `.agents/skills/frontend-design/`.
+
+## Dark mode
+
+- Added a saved light/dark mode toggle to the shared top bar. Mode colors come from the existing CSS tokens, including panels, chart surfaces, stage text, dialog overlays and native controls.
+- Added Vitest coverage for the default mode, toggling and restoring the saved mode. Added a Playwright proof for switching, persistence after reload and dark dialog colors.
+- Saved dashboard and pipeline screenshots in both modes under `docs/changes/dark-mode/`.
+- The focused Vitest and Playwright tests pass. `npm run check` still fails on existing repository-wide formatting, lint, typing, backend test collection, coverage and Playwright drag findings; Gitleaks also cannot start in this environment.

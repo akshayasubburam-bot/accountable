@@ -177,6 +177,102 @@ test("the run uses the installed Chrome", async ({ page, browser, browserName })
   expect(browser.version()).toMatch(/^\d+\./);
 });
 
+test(
+  "the mode toggle works, persists after reload, and captures both modes",
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: "Switch to dark mode" });
+    await expect(toggle).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect
+      .poll(() =>
+        page
+          .locator("body")
+          .evaluate((body) => getComputedStyle(body).backgroundColor),
+      )
+      .toBe("rgb(240, 244, 245)");
+    await expect
+      .poll(() =>
+        page
+          .locator(".panel")
+          .first()
+          .evaluate((panel) => getComputedStyle(panel).backgroundColor),
+      )
+      .toBe("rgb(255, 255, 255)");
+    await page.screenshot({
+      path: "docs/changes/dark-mode/dashboard-light.png",
+      fullPage: true,
+    });
+
+    await toggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(
+      page.getByRole("button", { name: "Switch to light mode" }),
+    ).toBeVisible();
+    await expect
+      .poll(() =>
+        page
+          .locator("body")
+          .evaluate((body) => getComputedStyle(body).backgroundColor),
+      )
+      .toBe("rgb(4, 35, 46)");
+    await expect
+      .poll(() =>
+        page
+          .locator(".panel")
+          .first()
+          .evaluate((panel) => getComputedStyle(panel).backgroundColor),
+      )
+      .toBe("rgb(0, 0, 0)");
+    await expect
+      .poll(() =>
+        page
+          .locator(".panel")
+          .first()
+          .evaluate((panel) => getComputedStyle(panel).color),
+      )
+      .toBe("rgb(205, 216, 219)");
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem("accountable-theme")))
+      .toBe("dark");
+    await page.screenshot({
+      path: "docs/changes/dark-mode/dashboard-dark.png",
+      fullPage: true,
+    });
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.goto("/pipeline");
+    await expect(page.locator("[data-deal]").first()).toBeVisible();
+    await page.screenshot({
+      path: "docs/changes/dark-mode/pipeline-dark.png",
+      fullPage: true,
+    });
+
+    await page.getByRole("button", { name: "Add deal to New" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect
+      .poll(() =>
+        dialog.evaluate((element) => getComputedStyle(element).backgroundColor),
+      )
+      .toBe("rgb(0, 0, 0)");
+    await expect
+      .poll(() => dialog.evaluate((element) => getComputedStyle(element).color))
+      .toBe("rgb(205, 216, 219)");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Switch to light mode" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.screenshot({
+      path: "docs/changes/dark-mode/pipeline-light.png",
+      fullPage: true,
+    });
+  },
+);
+
 test.describe("a tab left open past midnight", () => {
   const PAST_MIDNIGHT = "03:00";
 

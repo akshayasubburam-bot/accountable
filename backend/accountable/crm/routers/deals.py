@@ -80,9 +80,13 @@ def _check_close_date(stage: str, close_date: date | None, today: date) -> None:
 @router.get("")
 def list_deals() -> list[schemas.Deal]:
     with db.reading() as conn:
-        rows = conn.execute(
-            _with_names.order_by(deals.c.stage, deals.c.position, deals.c.id)
-        ).all()
+        rows = (
+            conn.execute(
+                _with_names.order_by(deals.c.stage, deals.c.position, deals.c.id)
+            )
+            .mappings()
+            .all()
+        )
     return [_reply(row) for row in rows]
 
 

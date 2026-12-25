@@ -55,6 +55,7 @@ const node = JSON.stringify(process.execPath);
 const concurrently = path.join(ROOT, "node_modules", "concurrently", "dist", "bin", "index.js");
 const vite = JSON.stringify(path.join(ROOT, "node_modules", "vite", "bin", "vite.js"));
 const frontend = JSON.stringify(path.join(ROOT, "frontend"));
+const viteConfig = JSON.stringify(path.join(ROOT, "frontend", "vite.config.ts"));
 
 const servers = start(
   process.execPath,
@@ -63,7 +64,7 @@ const servers = start(
     "--raw",
     "--kill-others",
     `uv run --no-sync uvicorn accountable.main:app --host 127.0.0.1 --port ${apiPort} --log-level warning`,
-    `${node} ${vite} ${frontend} --logLevel warn`,
+    `${node} ${vite} ${frontend} --config ${viteConfig} --logLevel warn`,
   ],
   { env: { ...process.env, ACCOUNTABLE_WEB_PORT: String(webPort), ACCOUNTABLE_API_PORT: String(apiPort) } },
 );

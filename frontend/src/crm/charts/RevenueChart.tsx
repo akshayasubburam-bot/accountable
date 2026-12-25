@@ -80,7 +80,7 @@ function EndDot({ cx, cy, payload }: DotProps) {
       cy={cy}
       r={5}
       fill="var(--color-ink)"
-      stroke="#fff"
+      stroke="var(--color-panel)"
       strokeWidth={2}
     />
   );

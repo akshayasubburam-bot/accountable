@@ -10,6 +10,7 @@ import { READY, stackFor } from "./test-plan.mjs";
 const WAIT_MS = 60_000;
 
 const vite = path.join(ROOT, "node_modules", "vite", "bin", "vite.js");
+const viteConfig = path.join(ROOT, "frontend", "vite.config.ts");
 const workers = Number(process.env.ACCOUNTABLE_TEST_WORKERS);
 const servers = [];
 
@@ -20,7 +21,7 @@ function stopEverything(message) {
 }
 
 // Servers sharing an empty cache would all try to fill it, so it's filled first.
-if (runSync(process.execPath, [vite, "optimize", "frontend", "--logLevel", "warn"]).status !== 0) {
+if (runSync(process.execPath, [vite, "optimize", "frontend", "--config", viteConfig, "--logLevel", "warn"]).status !== 0) {
   stopEverything("Couldn't prepare the frontend for the tests.");
 }
 
@@ -37,7 +38,7 @@ for (let index = 0; index < workers; index += 1) {
   const backend = ["run", "--no-sync", "uvicorn", "accountable.main:app", "--host", "127.0.0.1", "--port", apiPort, "--log-level", "warning"];
   servers.push(
     { url: `http://127.0.0.1:${apiPort}/api/meta`, child: start("uv", backend, { env }) },
-    { url: `http://127.0.0.1:${stack.webPort}/`, child: start(process.execPath, [vite, "frontend", "--logLevel", "warn"], { env }) },
+    { url: `http://127.0.0.1:${stack.webPort}/`, child: start(process.execPath, [vite, "frontend", "--config", viteConfig, "--logLevel", "warn"], { env }) },
   );
 }
 

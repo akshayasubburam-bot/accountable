@@ -9,6 +9,9 @@ const cacheDir = process.env.ACCOUNTABLE_VITE_CACHE ?? "node_modules/.vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  resolve: {
+    extensions: [".mjs", ".mts", ".ts", ".tsx", ".js", ".jsx", ".json"],
+  },
   cacheDir,
   server: {
     host: "127.0.0.1",
@@ -23,6 +26,8 @@ export default defineConfig({
   },
   // Listed up front, or Vite finds them during a first visit and reloads the page.
   optimizeDeps: {
+    entries: ["index.html"],
+    noDiscovery: true,
     include: [
       "react",
       "react-dom",
